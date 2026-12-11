@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
 """Build the blog: blog/_src/*.md  ->  blog/<slug>.html, blog/index.html, sitemap.xml.
 
+Multilingual: one post = one slug. Write the English original as
+  blog/_src/YYYY-MM-DD-slug.md            (lang: en)
+and optional translations with the SAME slug and date:
+  blog/_src/YYYY-MM-DD-slug.de.md         (lang: de)
+  blog/_src/YYYY-MM-DD-slug.fr.md         (lang: fr)
+  blog/_src/YYYY-MM-DD-slug.it.md         (lang: it)
+The English (or first) version is published as blog/<slug>.html, the others as
+blog/<slug>-de.html, blog/<slug>-fr.html, blog/<slug>-it.html, linked with flags.
+
 Each source file starts with a front-matter block:
 ---
 title: Post title
@@ -17,6 +26,11 @@ Run:  python3 tools/build.py   (needs: pip install markdown)
 """
 import html, json, os, re, datetime, glob
 import markdown
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from flags import DE, EN, FR, IT
+FLAG = {"de": DE, "en": EN, "fr": FR, "it": IT}
+LANG_NAME = {"de": "Deutsch", "en": "English", "fr": "Français", "it": "Italiano"}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "blog", "_src")
@@ -43,8 +57,36 @@ T = {
                cta_p="Small groups and private lessons for kids, teens and adults in Zürich Nord – in person or online.",
                cta_wa='Write "{k}" on WhatsApp', cta_web="See our courses",
                follow="More English tips every day:", more="More articles",
-               wa_text="Hi! I read your blog ({k}) and I'd like info about your English classes."),
+               wa_text="Hi! I read your blog ({k}) and I'd like info about your English classes.",
+               blog_title="English Blog | Daily tips, words & mistakes – Manchester English Academy Zürich",
+               blog_h1="English Blog: one tip a day",
+               blog_desc="Daily English tips from Zürich Oerlikon & Seebach: vocabulary, common mistakes, British culture, Business English and help for kids. Also in Deutsch, Français, Italiano.",
+               blog_intro="One short, practical English tip every day – always in season. From your English school in Zürich Oerlikon & Seebach. Tap a flag to read a post in Deutsch, Français or Italiano.",
+               mid_h="Want to speak like this – without thinking twice?",
+               mid_p="Our small groups in Oerlikon & Seebach are filling up. Message us and we'll find your level and the right group this week.",
+               langs="Read in:"),
+    "fr": dict(home="Accueil", courses="Cours", blog="Blog", contact="Contact",
+               cta_h="Apprendre l'anglais à Oerlikon & Seebach ?",
+               cta_p="Petits groupes et cours particuliers pour enfants, ados et adultes à Zurich Nord – en présentiel ou en ligne.",
+               cta_wa="Écrivez « {k} » sur WhatsApp", cta_web="Voir nos cours",
+               follow="Plus d'astuces d'anglais chaque jour :", more="Autres articles",
+               wa_text="Bonjour ! J'ai lu votre blog ({k}) et je voudrais des infos sur vos cours d'anglais.",
+               mid_h="Envie de parler comme ça – sans hésiter ?",
+               mid_p="Nos petits groupes à Oerlikon et Seebach se remplissent. Écrivez-nous : nous trouvons votre niveau et le bon groupe cette semaine.",
+               langs="Lire en :"),
+    "it": dict(home="Home", courses="Corsi", blog="Blog", contact="Contatti",
+               cta_h="Imparare l'inglese a Oerlikon & Seebach?",
+               cta_p="Piccoli gruppi e lezioni private per bambini, ragazzi e adulti a Zurigo Nord – in presenza o online.",
+               cta_wa="Scrivi «{k}» su WhatsApp", cta_web="Vedi i corsi",
+               follow="Altri consigli di inglese ogni giorno:", more="Altri articoli",
+               wa_text="Ciao! Ho letto il vostro blog ({k}) e vorrei informazioni sui corsi di inglese.",
+               mid_h="Vuoi parlare così – senza pensarci due volte?",
+               mid_p="I nostri piccoli gruppi a Oerlikon e Seebach si stanno riempiendo. Scrivici: troviamo il tuo livello e il gruppo giusto questa settimana.",
+               langs="Leggi in:"),
 }
+T["de"].update(mid_h="Möchten Sie so sprechen – ohne lange nachzudenken?",
+               mid_p="Unsere kleinen Gruppen in Oerlikon & Seebach füllen sich. Schreiben Sie uns – wir finden diese Woche Ihr Niveau und die passende Gruppe.",
+               langs="Lesen auf:")
 
 NAV = """<nav class="simple-nav"><div class="inner">
 <a class="brand" href="/">Manchester English Academy</a>
@@ -65,7 +107,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{alts}
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="{ogtype}">
@@ -118,9 +160,39 @@ def wa_link(lang, k):
     return f"https://wa.me/{WA}?text=" + quote(T[lang]["wa_text"].format(k=k))
 
 
-def render_post(p, others):
+def page_name(p):
+    return p["slug"] + ("" if p.get("_primary") else "-" + p["lang"]) + ".html"
+
+
+def flag_links(versions, current=None):
+    out = []
+    for v in versions:
+        cls = ' class="cur"' if v is current else ""
+        out.append(f'<a{cls} href="/blog/{page_name(v)}" hreflang="{v["lang"]}" title="{LANG_NAME[v["lang"]]}">'
+                   f'<img src="{FLAG[v["lang"]]}" alt="{LANG_NAME[v["lang"]]}" width="28" height="19"></a>')
+    return "".join(out)
+
+
+def alternates(versions):
+    out = "".join(f'\n<link rel="alternate" hreflang="{v["lang"]}" href="{SITE}/blog/{page_name(v)}">' for v in versions)
+    prim = next((v for v in versions if v.get("_primary")), versions[0])
+    return out + f'\n<link rel="alternate" hreflang="x-default" href="{SITE}/blog/{page_name(prim)}">'
+
+
+def cta_box(t, lang, k):
+    return (f'<div class="cta-box"><h3>{t["cta_h"]}</h3><p>{t["cta_p"]}</p>'
+            f'<a class="btn btn-primary" href="{wa_link(lang, k)}" target="_blank" rel="noopener">{t["cta_wa"].format(k=html.escape(k))}</a>'
+            f'<a class="btn btn-secondary" href="/?lang={lang}#courses">{t["cta_web"]}</a></div>')
+
+
+def mid_cta(t, lang, k):
+    return (f'<div class="cta-box cta-mid"><h3>{t["mid_h"]}</h3><p>{t["mid_p"]}</p>'
+            f'<a class="btn btn-primary" href="{wa_link(lang, k)}" target="_blank" rel="noopener">{t["cta_wa"].format(k=html.escape(k))}</a></div>')
+
+
+def render_post(p, versions, others):
     t = T[p["lang"]]
-    url = f"{SITE}/blog/{p['slug']}.html"
+    url = f"{SITE}/blog/{page_name(p)}"
     ld = json.dumps({
         "@context": "https://schema.org", "@type": "BlogPosting",
         "headline": p["title"], "description": p["description"],
@@ -132,18 +204,21 @@ def render_post(p, others):
                       "logo": {"@type": "ImageObject", "url": f"{SITE}/images/og.jpg"}},
     }, ensure_ascii=False)
     body = markdown.markdown(fix_lists(p["body"]), extensions=["extra"])
-    k = html.escape(p["keyword"])
-    related = "".join(f'<li><a href="/blog/{o["slug"]}.html">{html.escape(o["title"])}</a></li>' for o in others[:3])
+    # sales CTA in the middle of the article (before the 3rd section heading)
+    parts = body.split("<h2")
+    if len(parts) > 3:
+        body = "<h2".join(parts[:3]) + mid_cta(t, p["lang"], p["keyword"]) + "<h2" + "<h2".join(parts[3:])
+    related = "".join(f'<li><a href="/blog/{page_name(o)}">{html.escape(o["title"])}</a></li>' for o in others[:3])
+    switch = (f'<p class="post-langs">{t["langs"]} {flag_links(versions, p)}</p>' if len(versions) > 1 else "")
     d = datetime.date.fromisoformat(p["date"])
     return (HEAD.format(lang=p["lang"], title=html.escape(p["title"]) + " | Manchester English Academy",
-                        desc=html.escape(p["description"]), url=url, ogtype="article", SITE=SITE, ld=ld)
+                        desc=html.escape(p["description"]), url=url, ogtype="article", SITE=SITE, ld=ld,
+                        alts=alternates(versions) if len(versions) > 1 else "")
             + NAV.format(wa=WA, **t)
-            + f'<main class="page"><article><h1>{html.escape(p["title"])}</h1>'
+            + f'<main class="page"><article>{switch}<h1>{html.escape(p["title"])}</h1>'
             + f'<p class="meta">{d.strftime("%d.%m.%Y")} · Manchester English Academy, Zürich Oerlikon &amp; Seebach</p>'
             + body
-            + f'<div class="cta-box"><h3>{t["cta_h"]}</h3><p>{t["cta_p"]}</p>'
-            + f'<a class="btn btn-primary" href="{wa_link(p["lang"], p["keyword"])}" target="_blank" rel="noopener">{t["cta_wa"].format(k=k)}</a>'
-            + f'<a class="btn btn-secondary" href="/#courses">{t["cta_web"]}</a></div>'
+            + cta_box(t, p["lang"], p["keyword"])
             + f'<p class="social-row">{t["follow"]} <a href="{IG}" target="_blank" rel="noopener">Instagram</a>'
             + f'<a href="{TT}" target="_blank" rel="noopener">TikTok</a><a href="{TG}" target="_blank" rel="noopener">Telegram</a></p>'
             + (f'<h2>{t["more"]}</h2><ul>{related}</ul>' if related else "")
@@ -151,21 +226,23 @@ def render_post(p, others):
             + FOOT.format(year=d.year, wa=WA, ig=IG, tt=TT) + "\n</body>\n</html>\n")
 
 
-def render_index(posts):
-    t = T["de"]
-    items = "".join(
-        f'<li><a class="title" href="/blog/{p["slug"]}.html">{html.escape(p["title"])}</a>'
-        f'<div class="meta">{datetime.date.fromisoformat(p["date"]).strftime("%d.%m.%Y")}</div>'
-        f'<p class="excerpt">{html.escape(p["description"])}</p></li>' for p in posts)
+def render_index(groups):
+    t = T["en"]
+    items = ""
+    for versions in groups:
+        prim = versions[0]
+        flags = f'<span class="flags">{flag_links(versions)}</span>' if len(versions) > 1 else ""
+        items += (f'<li><a class="title" href="/blog/{page_name(prim)}">{html.escape(prim["title"])}</a>'
+                  f'<div class="meta">{datetime.date.fromisoformat(prim["date"]).strftime("%d.%m.%Y")} {flags}</div>'
+                  f'<p class="excerpt">{html.escape(prim["description"])}</p></li>')
     ld = json.dumps({"@context": "https://schema.org", "@type": "Blog", "name": t["blog_h1"],
                      "url": f"{SITE}/blog/", "publisher": {"@type": "Organization", "name": "Manchester English Academy"}},
                     ensure_ascii=False)
-    return (HEAD.format(lang="de", title=t["blog_title"], desc=t["blog_desc"], url=f"{SITE}/blog/",
-                        ogtype="website", SITE=SITE, ld=ld)
+    return (HEAD.format(lang="en", title=t["blog_title"], desc=t["blog_desc"], url=f"{SITE}/blog/",
+                        ogtype="website", SITE=SITE, ld=ld, alts="")
             + NAV.format(wa=WA, **t)
             + f'<main class="page"><h1>{t["blog_h1"]}</h1><p>{t["blog_intro"]}</p>'
-            + f'<div class="cta-box"><h3>{t["cta_h"]}</h3><p>{t["cta_p"]}</p>'
-            + f'<a class="btn btn-primary" href="{wa_link("de", "BLOG")}" target="_blank" rel="noopener">{t["cta_wa"].format(k="BLOG")}</a></div>'
+            + cta_box(t, "en", "BLOG")
             + f'<ul class="post-list">{items}</ul>'
             + f'<p class="social-row">{t["follow"]} <a href="{IG}" target="_blank" rel="noopener">Instagram</a>'
             + f'<a href="{TT}" target="_blank" rel="noopener">TikTok</a></p></main>'
@@ -175,26 +252,40 @@ def render_index(posts):
 def main():
     today = datetime.date.today().isoformat()
     posts = [parse(f) for f in sorted(glob.glob(os.path.join(SRC, "*.md")))]
-    slugs = [p["slug"] for p in posts]
-    dup = {s for s in slugs if slugs.count(s) > 1}
-    if dup:
-        raise SystemExit(f"Duplicate slugs: {dup}")
-    # only publish posts dated today or earlier
-    live = sorted([p for p in posts if p["date"] <= today], key=lambda p: p["date"], reverse=True)
-    for p in live:
-        others = [o for o in live if o is not p]
-        open(os.path.join(OUT, p["slug"] + ".html"), "w", encoding="utf-8").write(render_post(p, others))
-    open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(render_index(live))
-    pages = [("/", today), ("/blog/", live[0]["date"] if live else today),
+    for p in posts:
+        if p["lang"] not in T:
+            raise SystemExit(f"Unsupported lang {p['lang']} in {p['slug']}")
+    by_slug = {}
+    for p in posts:
+        by_slug.setdefault(p["slug"], []).append(p)
+    groups = []
+    order = {"en": 0, "de": 1, "fr": 2, "it": 3}
+    for slug, vs in by_slug.items():
+        langs = [v["lang"] for v in vs]
+        if len(langs) != len(set(langs)):
+            raise SystemExit(f"Duplicate language for slug {slug}")
+        vs.sort(key=lambda v: order[v["lang"]])
+        vs[0]["_primary"] = True
+        if vs[0]["date"] <= today:
+            groups.append(vs)
+    groups.sort(key=lambda g: g[0]["date"], reverse=True)
+    for vs in groups:
+        for p in vs:
+            others = [g[0] if not any(x["lang"] == p["lang"] for x in g) else next(x for x in g if x["lang"] == p["lang"])
+                      for g in groups if g is not vs]
+            open(os.path.join(OUT, page_name(p)), "w", encoding="utf-8").write(render_post(p, vs, others))
+    open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(render_index(groups))
+    pages = [("/", today), ("/blog/", groups[0][0]["date"] if groups else today),
              ("/englischkurs-oerlikon.html", today), ("/englisch-kinder-seebach.html", today),
              ("/privacy.html", today)]
-    pages += [(f"/blog/{p['slug']}.html", p["date"]) for p in live]
+    pages += [(f"/blog/{page_name(p)}", p["date"]) for vs in groups for p in vs]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>" for u, d in pages]
     sm.append("</urlset>")
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(sm) + "\n")
-    print(f"Built {len(live)} posts ({len(posts) - len(live)} scheduled for later).")
+    n = sum(len(v) for v in groups)
+    print(f"Built {len(groups)} posts / {n} pages ({len(by_slug) - len(groups)} scheduled for later).")
 
 
 if __name__ == "__main__":
