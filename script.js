@@ -85,7 +85,8 @@ contactForm.addEventListener('submit', async (e) => {
     };
     
     // Get current language for form messages
-    const currentLang = localStorage.getItem('preferredLanguage') || 'en';
+    let currentLang = 'de';
+    try { currentLang = localStorage.getItem('preferredLanguage') || 'de'; } catch (err) {}
     
     // ===== PROTECCIÓN ANTI-SPAM =====
     
@@ -268,10 +269,15 @@ document.querySelectorAll('.btn-course').forEach(button => {
         e.preventDefault();
         const courseCard = button.closest('.course-card');
         const title = courseCard ? courseCard.querySelector('h3').textContent.trim() : 'English classes';
-        const lang = localStorage.getItem('preferredLanguage') || 'de';
-        const text = lang === 'de'
-            ? `Hallo! Ich interessiere mich für: ${title}. Können Sie mir mehr Infos schicken?`
-            : `Hi! I'm interested in: ${title}. Can you send me more info?`;
+        let lang = 'de';
+        try { lang = localStorage.getItem('preferredLanguage') || 'de'; } catch (err) {}
+        const msgs = {
+            de: `Hallo! Ich interessiere mich für: ${title}. Können Sie mir mehr Infos schicken?`,
+            en: `Hi! I'm interested in: ${title}. Can you send me more info?`,
+            fr: `Bonjour ! Je suis intéressé(e) par : ${title}. Pouvez-vous m'envoyer plus d'infos ?`,
+            it: `Ciao! Sono interessato/a a: ${title}. Potete mandarmi più informazioni?`
+        };
+        const text = msgs[lang] || msgs.de;
         window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     });
 });
