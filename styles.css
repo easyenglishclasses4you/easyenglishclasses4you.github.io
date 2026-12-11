@@ -1344,3 +1344,10 @@ h1, h2, h3, h4, h5, h6 {
 .post-langs img,.post-list .flags img{width:28px;height:19px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);display:block}
 .post-list .flags{display:inline-flex;gap:4px;vertical-align:middle;margin-left:.4rem}
 .cta-mid{background:var(--secondary-blue)}
+/* blog header flags */
+.simple-nav .blog-flags{display:flex;gap:5px;background:rgba(255,255,255,.15);padding:3px;border-radius:8px}
+.simple-nav .blog-flags a{margin:0;display:flex;padding:3px;border-radius:5px;background:#fff;border:2px solid transparent}
+.simple-nav .blog-flags a.cur{background:var(--gold);border-color:var(--gold)}
+.simple-nav .blog-flags img{width:28px;height:19px;display:block;border-radius:2px}
+.simple-nav .nav-blog-pill{background:var(--gold);color:var(--primary-blue) !important;padding:.25rem .7rem;border-radius:20px;font-weight:600}
+@media (max-width:768px){ .simple-nav .inner{justify-content:center} .simple-nav .links{width:100%;text-align:center} .page{padding-top:9.5rem} }

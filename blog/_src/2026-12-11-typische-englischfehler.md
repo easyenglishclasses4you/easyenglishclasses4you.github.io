@@ -1,51 +1,58 @@
 ---
-title: 7 typische Englischfehler von Deutschsprachigen – und wie Sie sie vermeiden
-description: "Can I become a beer?" und andere Klassiker: die 7 häufigsten Englischfehler von Deutsch- und Schweizerdeutschsprachigen, einfach erklärt.
+title: 7 English Mistakes German Speakers Make – and How to Avoid Them
+description: "Can I become a beer?" and other classics: the 7 most common English mistakes of German and Swiss German speakers, simply explained.
 date: 2026-12-11
 slug: typische-englischfehler-deutschsprachige
-lang: de
-keyword: FEHLER
-tags: Fehler, Grammatik, false friends
+lang: en
+keyword: MISTAKES
+tags: mistakes, grammar, false friends
 ---
-Wer Deutsch oder Schweizerdeutsch spricht, macht im Englischen oft die gleichen Fehler. Das ist ganz normal – die Sprachen sind verwandt, und genau das führt zu Fallen. Hier sind die sieben Klassiker, die wir in unseren Kursen in Oerlikon und Seebach am häufigsten hören.
+If you speak German or Swiss German, you probably make the same English mistakes as everyone else – and that's completely normal. The languages are related, and that's exactly what creates the traps. Here are the seven classics we hear most often in our classes in Oerlikon and Seebach.
 
 ## 1. "Can I become a beer?"
-*Bekommen* heisst auf Englisch **get**, nicht *become*. "Become" bedeutet *werden*.
+*Bekommen* means **get**, not *become*. "Become" means *werden*.
+
 - ❌ Can I become a beer?
 - ✅ **Can I get a beer?** / **Could I have a beer, please?**
 
-Sonst fragen Sie, ob Sie sich in ein Bier verwandeln dürfen.
+Otherwise you're asking whether you may turn into a beer.
 
 ## 2. "Give me your handy"
-Das Handy heisst auf Englisch **mobile** (britisch) oder **cell phone** (amerikanisch). "Handy" heisst *praktisch*.
+A mobile phone is a **mobile** (British) or **cell phone** (American). "Handy" means *useful*.
+
 - ✅ **Can I have your mobile number?**
 
 ## 3. "Eventually I'll come"
-*Eventuell* heisst **maybe** oder **possibly**. "Eventually" bedeutet *schliesslich, am Ende*.
+*Eventuell* means **maybe** or **possibly**. "Eventually" means *in the end*.
+
 - ❌ Eventually I'll come to the party.
 - ✅ **Maybe I'll come to the party.**
 
 ## 4. "I live here since three years"
-Für etwas, das in der Vergangenheit begonnen hat und noch andauert, braucht man das **present perfect**. Und: **for** + Zeitraum, **since** + Zeitpunkt.
+For something that started in the past and is still going on, you need the **present perfect**. And: **for** + a period, **since** + a point in time.
+
 - ❌ I live here since three years.
 - ✅ **I've lived here for three years.** / **I've lived here since 2023.**
 
 ## 5. "I make a party"
-Man *macht* auf Englisch keine Party – man **hat** oder **schmeisst** sie.
+In English you don't *make* a party – you **have** or **throw** one.
+
 - ✅ **I'm having a party.** / **I'm throwing a party.**
 
 ## 6. "The informations"
-*Information* ist auf Englisch nicht zählbar – also kein Plural.
+*Information* is uncountable in English – so no plural.
+
 - ❌ Thank you for the informations.
 - ✅ **Thank you for the information.**
 
 ## 7. "I am agree"
-*Agree* ist schon ein Verb – kein "am" davor.
+*Agree* is already a verb – no "am" in front.
+
 - ❌ I am agree with you.
 - ✅ **I agree with you.**
 
-## Warum passieren diese Fehler?
-Weil unser Gehirn Wort für Wort übersetzt. Der schnellste Weg raus: ganze Sätze üben, nicht einzelne Wörter. Genau das machen wir in unseren kleinen Gruppen – viel sprechen, sofort korrigieren, ohne Stress.
+## Why do these mistakes happen?
+Because our brain translates word by word. The fastest way out: practise whole sentences, not single words. That's exactly what we do in our small groups – lots of speaking, instant correction, no stress.
 
-## Welchen Fehler machen Sie?
-Schreiben Sie uns auf WhatsApp **FEHLER** – wir schicken Ihnen eine kurze Übung zu den häufigsten Fallen und Infos zu unseren Kursen in Zürich Oerlikon & Seebach.
+## Which mistake do you make?
+Write **MISTAKES** on WhatsApp – we'll send you a short exercise on the most common traps and info about our English classes in Zürich Oerlikon & Seebach.

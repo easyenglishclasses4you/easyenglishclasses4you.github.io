@@ -412,6 +412,7 @@ const translations = {
 
 // Función para cambiar el idioma
 function changeLanguage(lang) {
+    if (!translations[lang]) lang = 'de';
     // Guardar preferencia en localStorage
     try { localStorage.setItem('preferredLanguage', lang); } catch (e) {}
     
@@ -445,7 +446,12 @@ function changeLanguage(lang) {
     document.querySelectorAll('.lang-switch').forEach(btn => {
         btn.classList.remove('active');
     });
-    document.querySelector(`[data-lang="${lang}"]`).classList.add('active');
+    const activeBtn = document.querySelector(`.lang-switch[data-lang="${lang}"]`);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    // Blog links point to the blog in the selected language
+    const blogPages = { en: 'blog/', de: 'blog/de.html', fr: 'blog/fr.html', it: 'blog/it.html' };
+    document.querySelectorAll('a[data-blog-link]').forEach(a => { a.setAttribute('href', blogPages[lang] || 'blog/'); });
     
     // Actualizar texto del botón de envío del formulario si está enviando
     const submitBtn = document.querySelector('.btn-submit');

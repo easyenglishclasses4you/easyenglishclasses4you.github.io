@@ -84,13 +84,30 @@ T = {
                mid_p="I nostri piccoli gruppi a Oerlikon e Seebach si stanno riempiendo. Scrivici: troviamo il tuo livello e il gruppo giusto questa settimana.",
                langs="Leggi in:"),
 }
+T["en"]["kw_blog"] = "BLOG"
+T["de"].update(kw_blog="BLOG",
+               blog_title="Englisch-Blog | Tipps, Vokabeln & Fehler – Manchester English Academy Zürich",
+               blog_h1="Englisch-Blog: jeden Tag ein Tipp",
+               blog_desc="Tägliche Englisch-Tipps aus Zürich Oerlikon & Seebach: Vokabeln, typische Fehler, britische Kultur, Business English und Hilfe für Kinder.",
+               blog_intro="Jeden Tag ein kurzer, praktischer Englisch-Tipp – passend zur Jahreszeit. Von Ihrer Englischschule in Zürich Oerlikon & Seebach. Klicken Sie auf eine Flagge für eine andere Sprache.")
+T["fr"].update(kw_blog="BLOG",
+               blog_title="Blog d'anglais | Astuces, vocabulaire & erreurs – Manchester English Academy Zurich",
+               blog_h1="Blog d'anglais : une astuce par jour",
+               blog_desc="Des astuces d'anglais chaque jour depuis Zurich Oerlikon & Seebach : vocabulaire, erreurs fréquentes, culture britannique, Business English et aide pour les enfants.",
+               blog_intro="Chaque jour, une astuce d'anglais courte et pratique – toujours de saison. Par votre école d'anglais à Zurich Oerlikon & Seebach. Cliquez sur un drapeau pour changer de langue.")
+T["it"].update(kw_blog="BLOG",
+               blog_title="Blog di inglese | Consigli, vocaboli & errori – Manchester English Academy Zurigo",
+               blog_h1="Blog di inglese: un consiglio al giorno",
+               blog_desc="Consigli di inglese ogni giorno da Zurigo Oerlikon & Seebach: vocaboli, errori comuni, cultura britannica, Business English e aiuto per i bambini.",
+               blog_intro="Ogni giorno un consiglio di inglese breve e pratico – sempre di stagione. Dalla tua scuola di inglese a Zurigo Oerlikon & Seebach. Clicca su una bandiera per cambiare lingua.")
 T["de"].update(mid_h="Möchten Sie so sprechen – ohne lange nachzudenken?",
                mid_p="Unsere kleinen Gruppen in Oerlikon & Seebach füllen sich. Schreiben Sie uns – wir finden diese Woche Ihr Niveau und die passende Gruppe.",
                langs="Lesen auf:")
 
 NAV = """<nav class="simple-nav"><div class="inner">
 <a class="brand" href="/">Manchester English Academy</a>
-<div><a href="/">{home}</a><a href="/#courses">{courses}</a><a href="/blog/">{blog}</a><a href="https://wa.me/{wa}" target="_blank" rel="noopener">WhatsApp</a></div>
+<div class="links"><a href="/?lang={lang}">{home}</a><a href="/?lang={lang}#courses">{courses}</a><a class="nav-blog-pill" href="{blogindex}">{blog}</a><a href="https://wa.me/{wa}" target="_blank" rel="noopener">WhatsApp</a></div>
+<div class="blog-flags">{flags}</div>
 </div></nav>"""
 
 FOOT = """<footer class="footer"><div class="container"><div class="footer-bottom">
@@ -115,7 +132,7 @@ HEAD = """<!DOCTYPE html>
 <meta property="og:image" content="{SITE}/images/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%87%AC%F0%9F%87%A7%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles.css?v=4">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <script type="application/ld+json">{ld}</script>
 </head>
@@ -179,6 +196,18 @@ def alternates(versions):
     return out + f'\n<link rel="alternate" hreflang="x-default" href="{SITE}/blog/{page_name(prim)}">'
 
 
+INDEX_FILE = {"en": "index.html", "de": "de.html", "fr": "fr.html", "it": "it.html"}
+
+
+def index_url(lang):
+    return "/blog/" + ("" if lang == "en" else INDEX_FILE[lang])
+
+
+def nav_flags(links, current):
+    return "".join(f'<a{" class=\"cur\"" if l == current else ""} href="{u}" hreflang="{l}" title="{LANG_NAME[l]}">'
+                   f'<img src="{FLAG[l]}" alt="{LANG_NAME[l]}" width="28" height="19"></a>' for l, u in links)
+
+
 def cta_box(t, lang, k):
     return (f'<div class="cta-box"><h3>{t["cta_h"]}</h3><p>{t["cta_p"]}</p>'
             f'<a class="btn btn-primary" href="{wa_link(lang, k)}" target="_blank" rel="noopener">{t["cta_wa"].format(k=html.escape(k))}</a>'
@@ -214,7 +243,8 @@ def render_post(p, versions, others):
     return (HEAD.format(lang=p["lang"], title=html.escape(p["title"]) + " | Manchester English Academy",
                         desc=html.escape(p["description"]), url=url, ogtype="article", SITE=SITE, ld=ld,
                         alts=alternates(versions) if len(versions) > 1 else "")
-            + NAV.format(wa=WA, **t)
+            + NAV.format(wa=WA, lang=p["lang"], blogindex=index_url(p["lang"]),
+                         flags=nav_flags([(v["lang"], "/blog/" + page_name(v)) for v in versions], p["lang"]), **t)
             + f'<main class="page"><article>{switch}<h1>{html.escape(p["title"])}</h1>'
             + f'<p class="meta">{d.strftime("%d.%m.%Y")} · Manchester English Academy, Zürich Oerlikon &amp; Seebach</p>'
             + body
@@ -226,23 +256,26 @@ def render_post(p, versions, others):
             + FOOT.format(year=d.year, wa=WA, ig=IG, tt=TT) + "\n</body>\n</html>\n")
 
 
-def render_index(groups):
-    t = T["en"]
+def render_index(groups, lang):
+    t = T[lang]
     items = ""
     for versions in groups:
-        prim = versions[0]
+        v = next((x for x in versions if x["lang"] == lang), versions[0])
         flags = f'<span class="flags">{flag_links(versions)}</span>' if len(versions) > 1 else ""
-        items += (f'<li><a class="title" href="/blog/{page_name(prim)}">{html.escape(prim["title"])}</a>'
-                  f'<div class="meta">{datetime.date.fromisoformat(prim["date"]).strftime("%d.%m.%Y")} {flags}</div>'
-                  f'<p class="excerpt">{html.escape(prim["description"])}</p></li>')
-    ld = json.dumps({"@context": "https://schema.org", "@type": "Blog", "name": t["blog_h1"],
-                     "url": f"{SITE}/blog/", "publisher": {"@type": "Organization", "name": "Manchester English Academy"}},
+        items += (f'<li><a class="title" href="/blog/{page_name(v)}">{html.escape(v["title"])}</a>'
+                  f'<div class="meta">{datetime.date.fromisoformat(v["date"]).strftime("%d.%m.%Y")} {flags}</div>'
+                  f'<p class="excerpt">{html.escape(v["description"])}</p></li>')
+    url = SITE + index_url(lang)
+    ld = json.dumps({"@context": "https://schema.org", "@type": "Blog", "name": t["blog_h1"], "inLanguage": lang,
+                     "url": url, "publisher": {"@type": "Organization", "name": "Manchester English Academy"}},
                     ensure_ascii=False)
-    return (HEAD.format(lang="en", title=t["blog_title"], desc=t["blog_desc"], url=f"{SITE}/blog/",
-                        ogtype="website", SITE=SITE, ld=ld, alts="")
-            + NAV.format(wa=WA, **t)
+    alts = "".join(f'\n<link rel="alternate" hreflang="{l}" href="{SITE}{index_url(l)}">' for l in INDEX_FILE)
+    return (HEAD.format(lang=lang, title=t["blog_title"], desc=t["blog_desc"], url=url,
+                        ogtype="website", SITE=SITE, ld=ld, alts=alts)
+            + NAV.format(wa=WA, lang=lang, blogindex=index_url(lang),
+                         flags=nav_flags([(l, index_url(l)) for l in INDEX_FILE], lang), **t)
             + f'<main class="page"><h1>{t["blog_h1"]}</h1><p>{t["blog_intro"]}</p>'
-            + cta_box(t, "en", "BLOG")
+            + cta_box(t, lang, t["kw_blog"])
             + f'<ul class="post-list">{items}</ul>'
             + f'<p class="social-row">{t["follow"]} <a href="{IG}" target="_blank" rel="noopener">Instagram</a>'
             + f'<a href="{TT}" target="_blank" rel="noopener">TikTok</a></p></main>'
@@ -274,8 +307,10 @@ def main():
             others = [g[0] if not any(x["lang"] == p["lang"] for x in g) else next(x for x in g if x["lang"] == p["lang"])
                       for g in groups if g is not vs]
             open(os.path.join(OUT, page_name(p)), "w", encoding="utf-8").write(render_post(p, vs, others))
-    open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(render_index(groups))
-    pages = [("/", today), ("/blog/", groups[0][0]["date"] if groups else today),
+    for l, fname in INDEX_FILE.items():
+        open(os.path.join(OUT, fname), "w", encoding="utf-8").write(render_index(groups, l))
+    last = groups[0][0]["date"] if groups else today
+    pages = [("/", today)] + [(index_url(l), last) for l in INDEX_FILE] + [
              ("/englischkurs-oerlikon.html", today), ("/englisch-kinder-seebach.html", today),
              ("/privacy.html", today)]
     pages += [(f"/blog/{page_name(p)}", p["date"]) for vs in groups for p in vs]

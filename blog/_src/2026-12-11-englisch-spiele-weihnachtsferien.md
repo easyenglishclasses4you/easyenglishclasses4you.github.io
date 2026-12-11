@@ -1,39 +1,39 @@
 ---
-title: Englisch in den Weihnachtsferien – 8 Spiele für Kinder zu Hause
-description: 8 einfache Englisch-Spiele für die Weihnachtsferien: ohne Material, ohne Stress, für Kinder von 5 bis 14 Jahren. Tipps von Ihrer Englischschule in Zürich Seebach.
+title: English in the Christmas Holidays – 8 Games for Kids at Home
+description: 8 easy English games for the Christmas holidays: no materials, no stress, for kids aged 5 to 14. Tips from your English school in Zürich Seebach.
 date: 2026-12-11
 slug: englisch-spiele-kinder-weihnachtsferien
-lang: de
+lang: en
 keyword: KIDS
-tags: Kinder, Eltern, Ferien, Spiele
+tags: kids, parents, holidays, games
 ---
-Die Weihnachtsferien sind lang – und Englisch muss nicht Pause machen. Mit diesen acht Spielen üben Kinder Englisch, ohne es zu merken. Alles geht ohne Material und dauert nur 5 bis 15 Minuten.
+The Christmas holidays are long – and English doesn't have to take a break. With these eight games, kids practise English without even noticing. No materials needed, and each one takes just 5 to 15 minutes.
 
-## 1. I spy (ab 5 Jahren)
-"I spy with my little eye something beginning with **T**…" – *tree!* Perfekt im Zug, beim Spazieren oder beim Weihnachtsbaum.
+## 1. I spy (age 5+)
+"I spy with my little eye something beginning with **T**…" – *tree!* Perfect on the train, on a walk or next to the Christmas tree.
 
-## 2. Christmas Simon Says (ab 5)
-"Simon says: touch your nose! Simon says: jump like a reindeer!" Nur wenn "Simon says" davor steht, wird es gemacht. Bewegung plus Wortschatz.
+## 2. Christmas Simon Says (age 5+)
+"Simon says: touch your nose! Simon says: jump like a reindeer!" Only do it when "Simon says" comes first. Movement plus vocabulary.
 
-## 3. Wunschliste auf Englisch (ab 6)
-Das Kind schreibt oder malt seine Wunschliste – auf Englisch. "I would like a… because…". Bonus: Sie erfahren, was es sich wünscht.
+## 3. A wish list in English (age 6+)
+Your child writes or draws their wish list – in English. "I would like a… because…". Bonus: you find out what they really want.
 
-## 4. 20 Questions (ab 8)
-Jemand denkt an ein Tier oder einen Gegenstand. Die anderen dürfen nur Ja/Nein-Fragen stellen: "Is it an animal? Is it bigger than a cat?"
+## 4. 20 Questions (age 8+)
+Someone thinks of an animal or an object. The others may only ask yes/no questions: "Is it an animal? Is it bigger than a cat?"
 
-## 5. Cookie-Rezept auf Englisch (ab 7)
-Backen Sie zusammen und lesen Sie das Rezept auf Englisch: *flour, butter, sugar, mix, bake*. Wer etwas verwechselt, muss den Teig probieren… das ist kein schlechter Deal.
+## 5. Baking in English (age 7+)
+Bake together and read the recipe in English: *flour, butter, sugar, mix, bake*. Anyone who mixes something up has to taste the dough… not a bad deal.
 
-## 6. Film mit englischem Ton (ab 8)
-Einen Lieblingsfilm, den das Kind schon kennt, auf Englisch schauen – mit englischen Untertiteln. Weil es die Geschichte kennt, versteht es viel mehr.
+## 6. A film in English (age 8+)
+Watch a favourite film your child already knows – in English, with English subtitles. Because they know the story, they understand much more.
 
-## 7. Story chain (ab 9)
-Jeder sagt einen Satz, und zusammen entsteht eine Geschichte: "Once upon a time, a reindeer lived in Oerlikon…" Je verrückter, desto besser.
+## 7. Story chain (age 9+)
+Everyone adds one sentence and together you build a story: "Once upon a time, a reindeer lived in Oerlikon…" The crazier, the better.
 
-## 8. New Year's resolutions (ab 10)
-Am 31. Dezember schreibt jedes Familienmitglied drei Vorsätze auf Englisch: "Next year I will…". Im Juni schauen Sie gemeinsam nach.
+## 8. New Year's resolutions (age 10+)
+On 31 December, everyone in the family writes three resolutions in English: "Next year I will…". In June, check them together.
 
-## Und nach den Ferien?
-Wenn Ihr Kind mehr Englisch braucht – für die Schule, die Gymiprüfung oder einfach aus Freude – bieten wir kleine Gruppen und Einzelunterricht für Kinder und Jugendliche in **Zürich Seebach und Oerlikon** an, auch Ferienkurse in den Sportferien.
+## And after the holidays?
+If your child needs more English – for school, the Gymi exam or just for fun – we offer small groups and private lessons for kids and teens in **Zürich Seebach and Oerlikon**, including holiday groups in the Sportferien.
 
-Schreiben Sie uns auf WhatsApp **KIDS**, und wir melden uns mit Infos zu Gruppen, Alter und Zeiten.
+Write **KIDS** on WhatsApp and we'll get back to you with info on groups, ages and times.
