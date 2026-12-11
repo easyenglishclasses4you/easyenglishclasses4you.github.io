@@ -50,18 +50,23 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 });
 
 // Generate WhatsApp QR Code
-const whatsappNumber = '41772015401'; // +41 77 201 54 01
+const whatsappNumber = '41778049793'; // +41 77 804 97 93
 const whatsappURL = `https://wa.me/${whatsappNumber}`;
 
-// Generate QR Code
-const qrcode = new QRCode(document.getElementById('qrcode'), {
-    text: whatsappURL,
-    width: 200,
-    height: 200,
-    colorDark: '#003B5C',
-    colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.H
-});
+// Generate QR Code (guarded so the rest of the page still works if the library fails to load)
+try {
+    new QRCode(document.getElementById('qrcode'), {
+        text: whatsappURL,
+        width: 200,
+        height: 200,
+        colorDark: '#003B5C',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+    });
+} catch (err) {
+    const q = document.getElementById('qrcode');
+    if (q) q.innerHTML = `<a class="btn btn-primary" href="${whatsappURL}" target="_blank" rel="noopener">WhatsApp</a>`;
+}
 
 // Form Handling
 const contactForm = document.getElementById('contactForm');
@@ -257,28 +262,17 @@ window.addEventListener('scroll', () => {
     });
 });
 
-// Course enrollment buttons - redirect to contact form
+// Course buttons - open WhatsApp with the course pre-filled
 document.querySelectorAll('.btn-course').forEach(button => {
     button.addEventListener('click', (e) => {
         e.preventDefault();
-        
-        // Get the course card index instead of name
         const courseCard = button.closest('.course-card');
-        const allCourseCards = document.querySelectorAll('.course-card');
-        const courseIndex = Array.from(allCourseCards).indexOf(courseCard);
-        
-        // Pre-fill the course selection in the form based on card position
-        const courseSelect = document.getElementById('course');
-        const courseValues = ['business', 'general', 'exam', 'private'];
-        courseSelect.value = courseValues[courseIndex] || '';
-        
-        // Scroll to contact form
-        document.querySelector('#contact').scrollIntoView({ behavior: 'smooth' });
-        
-        // Focus on name input after a short delay
-        setTimeout(() => {
-            document.getElementById('name').focus();
-        }, 800);
+        const title = courseCard ? courseCard.querySelector('h3').textContent.trim() : 'English classes';
+        const lang = localStorage.getItem('preferredLanguage') || 'de';
+        const text = lang === 'de'
+            ? `Hallo! Ich interessiere mich für: ${title}. Können Sie mir mehr Infos schicken?`
+            : `Hi! I'm interested in: ${title}. Can you send me more info?`;
+        window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
     });
 });
 
@@ -297,4 +291,4 @@ document.querySelectorAll('.btn').forEach(button => {
 
 // Console welcome message
 console.log('%c Manchester English Academy ', 'background: #003B5C; color: #FFD700; font-size: 20px; font-weight: bold; padding: 10px;');
-console.log('%c Premium English Education in Switzerland ', 'background: #FFD700; color: #003B5C; font-size: 14px; padding: 5px;');
+console.log('%c English classes in Zürich Oerlikon & Seebach ', 'background: #FFD700; color: #003B5C; font-size: 14px; padding: 5px;');

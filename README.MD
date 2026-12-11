@@ -1,90 +1,19 @@
-# Manchester English Academy Website
+# Manchester English Academy · Easy English Classes – Website
 
-## 📧 FORM CONFIGURATION - READY TO USE!
+Live: https://easyenglishclasses4you.github.io/
 
-The contact form is **already configured** to send emails to: **easyenglishclasses4you@gmail.com**
+## Contact settings
+- **WhatsApp:** +41 77 804 97 93. This number is set in `script.js` (`whatsappNumber`) and in the `wa.me` links in the HTML.
+- **Form:** messages are sent through FormSubmit to easyenglishclasses4you@gmail.com. The first time someone submits the form, FormSubmit sends a confirmation email, which has to be clicked once.
+- **Location wording:** Zürich Oerlikon & Seebach (Zürich Nord). The website shows no prices.
 
-### How it works:
-- Uses **FormSubmit.co** (FREE service)
-- The first time someone submits the form, you'll receive a confirmation email at easyenglishclasses4you@gmail.com
-- Click the confirmation link to activate
-- After that, all form submissions will arrive automatically to your inbox
+## Pages
+- `index.html`: main page in German and English. Texts are in `translations.js`.
+- `englischkurs-oerlikon.html`, `englisch-kinder-seebach.html`: local landing pages.
+- `privacy.html`: privacy policy (Swiss nDSG).
+- `blog/`: the blog. Do not edit the generated files in it by hand.
 
-### If you need to change the email:
-1. Open `script.js` file
-2. Find line 109: `'https://formsubmit.co/ajax/easyenglishclasses4you@gmail.com'`
-3. Replace with your preferred email address
-
----
-
-## 📱 WHATSAPP QR CODE - READY TO USE!
-
-WhatsApp number is **already configured**: **+41 77 201 54 01**
-
-The QR code will automatically link to this WhatsApp number.
-
-### If you need to change the number:
-1. Open `script.js` file
-2. Find line 68: `const whatsappNumber = '41772015401';`
-3. Replace with your number (format: country code + number, no + or spaces)
-
----
-
-## 🚀 HOW TO USE
-
-1. Put all three files in the same folder:
-   - index.html
-   - styles.css
-   - script.js
-
-2. Open index.html in any browser to test locally
-
-3. Upload all files to your web hosting
-
-4. When you receive the first form submission, check your email (easyenglishclasses4you@gmail.com) and confirm the FormSubmit activation
-
----
-
-## ✅ WHAT'S INCLUDED
-
-- ✓ CHF 30/hour pricing
-- ✓ Fully responsive (mobile optimized & centered)
-- ✓ SEO optimized (meta tags, structured data, keywords)
-- ✓ Working contact form → easyenglishclasses4you@gmail.com
-- ✓ WhatsApp QR code → +41 77 201 54 01
-- ✓ Smooth animations
-- ✓ No phone numbers displayed (only WhatsApp QR & email)
-- ✓ No "British" or "native" mentions
-- ✓ Grammar checked - zero typos
-
----
-
-## 📞 CONTACT INFO CONFIGURED
-
-- **Email**: easyenglishclasses4you@gmail.com (shown on website)
-- **WhatsApp**: +41 77 201 54 01 (QR code only)
-- **Phone numbers**: Not displayed on website (cleaner look)
-
----
-
-## 🎨 CUSTOMIZATION
-
-If you want to change colors, edit `styles.css` at the top:
-```css
---primary-blue: #003B5C;
---gold: #FFD700;
-```
-
----
-
-## 🌐 LOCATIONS MENTIONED
-
-The website promotes services in:
-- Zurich
-- Geneva  
-- Basel
-- Throughout Switzerland
-
----
-
-Need help? All configuration is done - just upload and activate the form!
+## Blog
+1. Write a post as Markdown in `blog/_src/YYYY-MM-DD-slug.md`. The front matter needs title, description, date, slug, lang, keyword and tags. See `tools/build.py` for the format.
+2. Run `pip install markdown && python3 tools/build.py`. This builds the post pages, `blog/index.html` and `sitemap.xml`. Posts with a future date are not published until that day.
+3. Commit and push to `main`. GitHub Pages publishes the changes automatically.

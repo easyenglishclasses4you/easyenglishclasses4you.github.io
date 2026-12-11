@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://easyenglishclasses4you.github.io/sitemap.xml

@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Build the blog: blog/_src/*.md  ->  blog/<slug>.html, blog/index.html, sitemap.xml.
+
+Each source file starts with a front-matter block:
+---
+title: Post title
+description: One sentence for Google (max ~155 chars)
+date: 2026-12-12
+slug: url-friendly-slug
+lang: de            # de or en
+keyword: QUIZ       # WhatsApp keyword for the CTA
+tags: Weihnachten, Vokabeln
+---
+Markdown body...
+
+Run:  python3 tools/build.py   (needs: pip install markdown)
+"""
+import html, json, os, re, datetime, glob
+import markdown
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "blog", "_src")
+OUT = os.path.join(ROOT, "blog")
+SITE = "https://easyenglishclasses4you.github.io"
+WA = "41778049793"
+IG = "https://www.instagram.com/easyenglishclasses4you/"
+TT = "https://www.tiktok.com/@easyenglishclasses4u"
+TG = "https://t.me/+41778049793"
+
+T = {
+    "de": dict(home="Startseite", courses="Kurse", blog="Blog", contact="Kontakt",
+               cta_h="Englisch lernen in Oerlikon & Seebach?",
+               cta_p="Kleine Gruppen und Privatunterricht für Kinder, Jugendliche und Erwachsene in Zürich Nord – vor Ort oder online.",
+               cta_wa='Schreiben Sie „{k}“ auf WhatsApp', cta_web="Kurse ansehen",
+               follow="Mehr Englisch-Tipps jeden Tag:", more="Weitere Artikel",
+               blog_title="Englisch-Blog | Tipps, Vokabeln & Fehler – Manchester English Academy Zürich",
+               blog_h1="Englisch-Blog: jeden Tag ein Tipp",
+               blog_desc="Tägliche Englisch-Tipps aus Zürich Oerlikon & Seebach: Vokabeln, typische Fehler, britische Traditionen und Hilfe für Kinder und Erwachsene.",
+               blog_intro="Jeden Tag ein kurzer, praktischer Englisch-Tipp – passend zur Jahreszeit. Von Ihrer Englischschule in Zürich Oerlikon & Seebach.",
+               wa_text="Hallo! Ich habe Ihren Blog gelesen ({k}) und möchte Infos zu den Englischkursen."),
+    "en": dict(home="Home", courses="Courses", blog="Blog", contact="Contact",
+               cta_h="Learn English in Oerlikon & Seebach?",
+               cta_p="Small groups and private lessons for kids, teens and adults in Zürich Nord – in person or online.",
+               cta_wa='Write "{k}" on WhatsApp', cta_web="See our courses",
+               follow="More English tips every day:", more="More articles",
+               wa_text="Hi! I read your blog ({k}) and I'd like info about your English classes."),
+}
+
+NAV = """<nav class="simple-nav"><div class="inner">
+<a class="brand" href="/">Manchester English Academy</a>
+<div><a href="/">{home}</a><a href="/#courses">{courses}</a><a href="/blog/">{blog}</a><a href="https://wa.me/{wa}" target="_blank" rel="noopener">WhatsApp</a></div>
+</div></nav>"""
+
+FOOT = """<footer class="footer"><div class="container"><div class="footer-bottom">
+<p>© {year} Manchester English Academy · Easy English Classes · Zürich Oerlikon &amp; Seebach ·
+<a href="https://wa.me/{wa}" target="_blank" rel="noopener">WhatsApp +41 77 804 97 93</a> ·
+<a href="{ig}" target="_blank" rel="noopener">Instagram</a> · <a href="{tt}" target="_blank" rel="noopener">TikTok</a> ·
+<a href="/privacy.html">Datenschutz / Privacy</a></p></div></div></footer>
+<a href="https://wa.me/{wa}" class="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.2.6 4.4 1.7 6.3L3 29l7.3-1.9c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-1.9 0-3.7-.5-5.3-1.4l-.4-.2-4.3 1.1 1.2-4.2-.3-.4c-1-1.7-1.6-3.6-1.6-5.5C5.3 9.9 10.1 5.2 16 5.2s10.7 4.7 10.7 10.5S21.9 26.1 16 26.1z"/></svg></a>"""
+
+HEAD = """<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="{ogtype}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}/images/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%87%AC%F0%9F%87%A7%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">{ld}</script>
+</head>
+<body>"""
+
+
+def parse(path):
+    raw = open(path, encoding="utf-8").read()
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.S)
+    if not m:
+        raise SystemExit(f"No front matter in {path}")
+    meta = {}
+    for line in m.group(1).splitlines():
+        if ":" in line:
+            k, v = line.split(":", 1)
+            meta[k.strip()] = v.strip()
+    meta["body"] = m.group(2)
+    for req in ("title", "description", "date", "slug"):
+        if req not in meta:
+            raise SystemExit(f"{path}: missing {req}")
+    meta.setdefault("lang", "de")
+    meta.setdefault("keyword", "INFO")
+    meta.setdefault("tags", "")
+    return meta
+
+
+def fix_lists(text):
+    """Python-Markdown needs a blank line before a list; add it where missing."""
+    out, prev = [], ""
+    for line in text.splitlines():
+        is_item = re.match(r"^\s*([-*+]|\d+\.)\s", line)
+        prev_item = re.match(r"^\s*([-*+]|\d+\.)\s", prev)
+        if is_item and prev.strip() and not prev_item:
+            out.append("")
+        out.append(line)
+        prev = line
+    return "\n".join(out)
+
+
+def wa_link(lang, k):
+    from urllib.parse import quote
+    return f"https://wa.me/{WA}?text=" + quote(T[lang]["wa_text"].format(k=k))
+
+
+def render_post(p, others):
+    t = T[p["lang"]]
+    url = f"{SITE}/blog/{p['slug']}.html"
+    ld = json.dumps({
+        "@context": "https://schema.org", "@type": "BlogPosting",
+        "headline": p["title"], "description": p["description"],
+        "datePublished": p["date"], "dateModified": p["date"],
+        "inLanguage": p["lang"], "mainEntityOfPage": url,
+        "image": f"{SITE}/images/og.jpg",
+        "author": {"@type": "Organization", "name": "Manchester English Academy"},
+        "publisher": {"@type": "Organization", "name": "Manchester English Academy",
+                      "logo": {"@type": "ImageObject", "url": f"{SITE}/images/og.jpg"}},
+    }, ensure_ascii=False)
+    body = markdown.markdown(fix_lists(p["body"]), extensions=["extra"])
+    k = html.escape(p["keyword"])
+    related = "".join(f'<li><a href="/blog/{o["slug"]}.html">{html.escape(o["title"])}</a></li>' for o in others[:3])
+    d = datetime.date.fromisoformat(p["date"])
+    return (HEAD.format(lang=p["lang"], title=html.escape(p["title"]) + " | Manchester English Academy",
+                        desc=html.escape(p["description"]), url=url, ogtype="article", SITE=SITE, ld=ld)
+            + NAV.format(wa=WA, **t)
+            + f'<main class="page"><article><h1>{html.escape(p["title"])}</h1>'
+            + f'<p class="meta">{d.strftime("%d.%m.%Y")} · Manchester English Academy, Zürich Oerlikon &amp; Seebach</p>'
+            + body
+            + f'<div class="cta-box"><h3>{t["cta_h"]}</h3><p>{t["cta_p"]}</p>'
+            + f'<a class="btn btn-primary" href="{wa_link(p["lang"], p["keyword"])}" target="_blank" rel="noopener">{t["cta_wa"].format(k=k)}</a>'
+            + f'<a class="btn btn-secondary" href="/#courses">{t["cta_web"]}</a></div>'
+            + f'<p class="social-row">{t["follow"]} <a href="{IG}" target="_blank" rel="noopener">Instagram</a>'
+            + f'<a href="{TT}" target="_blank" rel="noopener">TikTok</a><a href="{TG}" target="_blank" rel="noopener">Telegram</a></p>'
+            + (f'<h2>{t["more"]}</h2><ul>{related}</ul>' if related else "")
+            + "</article></main>"
+            + FOOT.format(year=d.year, wa=WA, ig=IG, tt=TT) + "\n</body>\n</html>\n")
+
+
+def render_index(posts):
+    t = T["de"]
+    items = "".join(
+        f'<li><a class="title" href="/blog/{p["slug"]}.html">{html.escape(p["title"])}</a>'
+        f'<div class="meta">{datetime.date.fromisoformat(p["date"]).strftime("%d.%m.%Y")}</div>'
+        f'<p class="excerpt">{html.escape(p["description"])}</p></li>' for p in posts)
+    ld = json.dumps({"@context": "https://schema.org", "@type": "Blog", "name": t["blog_h1"],
+                     "url": f"{SITE}/blog/", "publisher": {"@type": "Organization", "name": "Manchester English Academy"}},
+                    ensure_ascii=False)
+    return (HEAD.format(lang="de", title=t["blog_title"], desc=t["blog_desc"], url=f"{SITE}/blog/",
+                        ogtype="website", SITE=SITE, ld=ld)
+            + NAV.format(wa=WA, **t)
+            + f'<main class="page"><h1>{t["blog_h1"]}</h1><p>{t["blog_intro"]}</p>'
+            + f'<div class="cta-box"><h3>{t["cta_h"]}</h3><p>{t["cta_p"]}</p>'
+            + f'<a class="btn btn-primary" href="{wa_link("de", "BLOG")}" target="_blank" rel="noopener">{t["cta_wa"].format(k="BLOG")}</a></div>'
+            + f'<ul class="post-list">{items}</ul>'
+            + f'<p class="social-row">{t["follow"]} <a href="{IG}" target="_blank" rel="noopener">Instagram</a>'
+            + f'<a href="{TT}" target="_blank" rel="noopener">TikTok</a></p></main>'
+            + FOOT.format(year=datetime.date.today().year, wa=WA, ig=IG, tt=TT) + "\n</body>\n</html>\n")
+
+
+def main():
+    today = datetime.date.today().isoformat()
+    posts = [parse(f) for f in sorted(glob.glob(os.path.join(SRC, "*.md")))]
+    slugs = [p["slug"] for p in posts]
+    dup = {s for s in slugs if slugs.count(s) > 1}
+    if dup:
+        raise SystemExit(f"Duplicate slugs: {dup}")
+    # only publish posts dated today or earlier
+    live = sorted([p for p in posts if p["date"] <= today], key=lambda p: p["date"], reverse=True)
+    for p in live:
+        others = [o for o in live if o is not p]
+        open(os.path.join(OUT, p["slug"] + ".html"), "w", encoding="utf-8").write(render_post(p, others))
+    open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(render_index(live))
+    pages = [("/", today), ("/blog/", live[0]["date"] if live else today),
+             ("/englischkurs-oerlikon.html", today), ("/englisch-kinder-seebach.html", today),
+             ("/privacy.html", today)]
+    pages += [(f"/blog/{p['slug']}.html", p["date"]) for p in live]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sm += [f"<url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>" for u, d in pages]
+    sm.append("</urlset>")
+    open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(sm) + "\n")
+    print(f"Built {len(live)} posts ({len(posts) - len(live)} scheduled for later).")
+
+
+if __name__ == "__main__":
+    main()
