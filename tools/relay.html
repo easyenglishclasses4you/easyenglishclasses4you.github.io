@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>relay</title></head><body>
+<p id="s">relay…</p>
+<script>
+(async()=>{const q=new URLSearchParams(location.search); const files=(q.get('f')||'').split(',').filter(Boolean);
+const to=q.get('to')||'https://www.instagram.com'; const base=q.get('b')||'https://raw.githubusercontent.com/easyenglishclasses4you/easyenglishclasses4you.github.io/media-tmp/';
+const s=document.getElementById('s'); let n=0;
+for(const f of files){try{const r=await fetch(base+f); const b=await r.blob(); window.opener.postMessage({name:f,blob:b,status:r.status},to); n++; s.textContent=n+'/'+files.length;}catch(e){s.textContent='err '+e}}
+window.opener.postMessage({done:true,n},to); setTimeout(()=>window.close(),1500);})();
+</script></body></html>
