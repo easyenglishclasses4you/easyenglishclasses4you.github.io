@@ -115,6 +115,7 @@ FOOT = """<footer class="footer"><div class="container"><div class="footer-botto
 <a href="https://wa.me/{wa}" target="_blank" rel="noopener">WhatsApp +41 77 804 97 93</a> ·
 <a href="{ig}" target="_blank" rel="noopener">Instagram</a> · <a href="{tt}" target="_blank" rel="noopener">TikTok</a> ·
 <a href="/privacy.html">Datenschutz / Privacy</a></p></div></div></footer>
+<a href="{tg}" class="tg-float" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.2 1.8 11.7c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg></a>
 <a href="https://wa.me/{wa}" class="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.2.6 4.4 1.7 6.3L3 29l7.3-1.9c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-1.9 0-3.7-.5-5.3-1.4l-.4-.2-4.3 1.1 1.2-4.2-.3-.4c-1-1.7-1.6-3.6-1.6-5.5C5.3 9.9 10.1 5.2 16 5.2s10.7 4.7 10.7 10.5S21.9 26.1 16 26.1z"/></svg></a>"""
 
 HEAD = """<!DOCTYPE html>
@@ -132,7 +133,7 @@ HEAD = """<!DOCTYPE html>
 <meta property="og:image" content="{SITE}/images/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%87%AC%F0%9F%87%A7%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/styles.css?v=4">
+<link rel="stylesheet" href="/styles.css?v=5">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <script type="application/ld+json">{ld}</script>
 </head>
@@ -211,6 +212,7 @@ def nav_flags(links, current):
 def cta_box(t, lang, k):
     return (f'<div class="cta-box"><h3>{t["cta_h"]}</h3><p>{t["cta_p"]}</p>'
             f'<a class="btn btn-primary" href="{wa_link(lang, k)}" target="_blank" rel="noopener">{t["cta_wa"].format(k=html.escape(k))}</a>'
+            f'<a class="btn btn-telegram" href="{TG}" target="_blank" rel="noopener">Telegram</a>'
             f'<a class="btn btn-secondary" href="/?lang={lang}#courses">{t["cta_web"]}</a></div>')
 
 
@@ -253,7 +255,7 @@ def render_post(p, versions, others):
             + f'<a href="{TT}" target="_blank" rel="noopener">TikTok</a><a href="{TG}" target="_blank" rel="noopener">Telegram</a></p>'
             + (f'<h2>{t["more"]}</h2><ul>{related}</ul>' if related else "")
             + "</article></main>"
-            + FOOT.format(year=d.year, wa=WA, ig=IG, tt=TT) + "\n</body>\n</html>\n")
+            + FOOT.format(year=d.year, wa=WA, ig=IG, tt=TT, tg=TG) + "\n</body>\n</html>\n")
 
 
 def render_index(groups, lang):
@@ -279,7 +281,7 @@ def render_index(groups, lang):
             + f'<ul class="post-list">{items}</ul>'
             + f'<p class="social-row">{t["follow"]} <a href="{IG}" target="_blank" rel="noopener">Instagram</a>'
             + f'<a href="{TT}" target="_blank" rel="noopener">TikTok</a></p></main>'
-            + FOOT.format(year=datetime.date.today().year, wa=WA, ig=IG, tt=TT) + "\n</body>\n</html>\n")
+            + FOOT.format(year=datetime.date.today().year, wa=WA, ig=IG, tt=TT, tg=TG) + "\n</body>\n</html>\n")
 
 
 def main():
@@ -312,7 +314,9 @@ def main():
     last = groups[0][0]["date"] if groups else today
     pages = [("/", today)] + [(index_url(l), last) for l in INDEX_FILE] + [
              ("/englischkurs-oerlikon.html", today), ("/englisch-kinder-seebach.html", today),
-             ("/privacy.html", today)]
+             ("/privacy.html", today),
+             ("/business-english-zuerich.html", today), ("/cambridge-vorbereitung-zuerich.html", today),
+             ("/englisch-nachhilfe-zuerich-nord.html", today), ("/englischkurs-opfikon-wallisellen.html", today)]
     pages += [(f"/blog/{page_name(p)}", p["date"]) for vs in groups for p in vs]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

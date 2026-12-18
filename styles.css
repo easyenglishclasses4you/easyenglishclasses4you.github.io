@@ -1351,3 +1351,19 @@ h1, h2, h3, h4, h5, h6 {
 .simple-nav .blog-flags img{width:28px;height:19px;display:block;border-radius:2px}
 .simple-nav .nav-blog-pill{background:var(--gold);color:var(--primary-blue) !important;padding:.25rem .7rem;border-radius:20px;font-weight:600}
 @media (max-width:768px){ .simple-nav .inner{justify-content:center} .simple-nav .links{width:100%;text-align:center} .page{padding-top:9.5rem} }
+/* Telegram CTA + FAQ */
+.btn-telegram{background:#229ED9;color:#fff}
+.btn-telegram:hover{background:#1c8cc1;transform:translateY(-2px);box-shadow:0 5px 15px rgba(34,158,217,.4)}
+.how-cta .btn{margin:.4rem}
+.tg-float{position:fixed;right:20px;bottom:92px;width:60px;height:60px;border-radius:50%;background:#229ED9;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:9999;transition:transform .2s}
+.tg-float:hover{transform:scale(1.08)}
+@media (max-width:768px){.tg-float{width:54px;height:54px;right:14px;bottom:80px}}
+.faq{padding:6rem 0;background:#fff}
+.faq-list{max-width:820px;margin:0 auto}
+.faq-item{border:1px solid #e3e8ec;border-radius:10px;margin-bottom:.9rem;background:var(--light-gray)}
+.faq-item summary{cursor:pointer;padding:1.1rem 1.3rem;font-weight:600;color:var(--primary-blue);list-style:none;position:relative;padding-right:2.6rem}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";position:absolute;right:1.2rem;top:50%;transform:translateY(-50%);font-size:1.4rem;color:var(--secondary-blue)}
+.faq-item[open] summary::after{content:"–"}
+.faq-item p{padding:0 1.3rem 1.2rem;margin:0;line-height:1.7;color:#333}
+@media (max-width:768px){.faq{padding:4rem 0}}
