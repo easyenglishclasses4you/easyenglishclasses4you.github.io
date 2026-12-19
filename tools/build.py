@@ -47,7 +47,7 @@ T = {
                cta_p="Kleine Gruppen und Privatunterricht für Kinder, Jugendliche und Erwachsene in Zürich Nord – vor Ort oder online.",
                cta_wa='Schreiben Sie „{k}“ auf WhatsApp', cta_web="Kurse ansehen",
                follow="Mehr Englisch-Tipps jeden Tag:", more="Weitere Artikel",
-               blog_title="Englisch-Blog | Tipps, Vokabeln & Fehler – Manchester English Academy Zürich",
+               blog_title="Englisch-Blog Zürich: Tipps, Vokabeln & typische Fehler",
                blog_h1="Englisch-Blog: jeden Tag ein Tipp",
                blog_desc="Tägliche Englisch-Tipps aus Zürich Oerlikon & Seebach: Vokabeln, typische Fehler, britische Traditionen und Hilfe für Kinder und Erwachsene.",
                blog_intro="Jeden Tag ein kurzer, praktischer Englisch-Tipp – passend zur Jahreszeit. Von Ihrer Englischschule in Zürich Oerlikon & Seebach.",
@@ -58,7 +58,7 @@ T = {
                cta_wa='Write "{k}" on WhatsApp', cta_web="See our courses",
                follow="More English tips every day:", more="More articles",
                wa_text="Hi! I read your blog ({k}) and I'd like info about your English classes.",
-               blog_title="English Blog | Daily tips, words & mistakes – Manchester English Academy Zürich",
+               blog_title="English Blog Zürich: Daily Tips, Words & Mistakes",
                blog_h1="English Blog: one tip a day",
                blog_desc="Daily English tips from Zürich Oerlikon & Seebach: vocabulary, common mistakes, British culture, Business English and help for kids. Also in Deutsch, Français, Italiano.",
                blog_intro="One short, practical English tip every day – always in season. From your English school in Zürich Oerlikon & Seebach. Tap a flag to read a post in Deutsch, Français or Italiano.",
@@ -86,17 +86,17 @@ T = {
 }
 T["en"]["kw_blog"] = "BLOG"
 T["de"].update(kw_blog="BLOG",
-               blog_title="Englisch-Blog | Tipps, Vokabeln & Fehler – Manchester English Academy Zürich",
+               blog_title="Englisch-Blog Zürich: Tipps, Vokabeln & typische Fehler",
                blog_h1="Englisch-Blog: jeden Tag ein Tipp",
                blog_desc="Tägliche Englisch-Tipps aus Zürich Oerlikon & Seebach: Vokabeln, typische Fehler, britische Kultur, Business English und Hilfe für Kinder.",
                blog_intro="Jeden Tag ein kurzer, praktischer Englisch-Tipp – passend zur Jahreszeit. Von Ihrer Englischschule in Zürich Oerlikon & Seebach. Klicken Sie auf eine Flagge für eine andere Sprache.")
 T["fr"].update(kw_blog="BLOG",
-               blog_title="Blog d'anglais | Astuces, vocabulaire & erreurs – Manchester English Academy Zurich",
+               blog_title="Blog d'anglais Zurich : astuces, vocabulaire, erreurs",
                blog_h1="Blog d'anglais : une astuce par jour",
                blog_desc="Des astuces d'anglais chaque jour depuis Zurich Oerlikon & Seebach : vocabulaire, erreurs fréquentes, culture britannique, Business English et aide pour les enfants.",
                blog_intro="Chaque jour, une astuce d'anglais courte et pratique – toujours de saison. Par votre école d'anglais à Zurich Oerlikon & Seebach. Cliquez sur un drapeau pour changer de langue.")
 T["it"].update(kw_blog="BLOG",
-               blog_title="Blog di inglese | Consigli, vocaboli & errori – Manchester English Academy Zurigo",
+               blog_title="Blog di inglese Zurigo: consigli, vocaboli, errori",
                blog_h1="Blog di inglese: un consiglio al giorno",
                blog_desc="Consigli di inglese ogni giorno da Zurigo Oerlikon & Seebach: vocaboli, errori comuni, cultura britannica, Business English e aiuto per i bambini.",
                blog_intro="Ogni giorno un consiglio di inglese breve e pratico – sempre di stagione. Dalla tua scuola di inglese a Zurigo Oerlikon & Seebach. Clicca su una bandiera per cambiare lingua.")
@@ -221,6 +221,17 @@ def mid_cta(t, lang, k):
             f'<a class="btn btn-primary" href="{wa_link(lang, k)}" target="_blank" rel="noopener">{t["cta_wa"].format(k=html.escape(k))}</a></div>')
 
 
+def seo_title(t, brand=" | English Academy Zürich", limit=60):
+    return t + brand if len(t + brand) <= limit else t
+
+
+def seo_desc(d, limit=155):
+    if len(d) <= limit:
+        return d
+    cut = d[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:–-")
+    return cut + "…"
+
+
 def render_post(p, versions, others):
     t = T[p["lang"]]
     url = f"{SITE}/blog/{page_name(p)}"
@@ -242,8 +253,8 @@ def render_post(p, versions, others):
     related = "".join(f'<li><a href="/blog/{page_name(o)}">{html.escape(o["title"])}</a></li>' for o in others[:3])
     switch = (f'<p class="post-langs">{t["langs"]} {flag_links(versions, p)}</p>' if len(versions) > 1 else "")
     d = datetime.date.fromisoformat(p["date"])
-    return (HEAD.format(lang=p["lang"], title=html.escape(p["title"]) + " | Manchester English Academy",
-                        desc=html.escape(p["description"]), url=url, ogtype="article", SITE=SITE, ld=ld,
+    return (HEAD.format(lang=p["lang"], title=html.escape(seo_title(p["title"])),
+                        desc=html.escape(seo_desc(p["description"])), url=url, ogtype="article", SITE=SITE, ld=ld,
                         alts=alternates(versions) if len(versions) > 1 else "")
             + NAV.format(wa=WA, lang=p["lang"], blogindex=index_url(p["lang"]),
                          flags=nav_flags([(v["lang"], "/blog/" + page_name(v)) for v in versions], p["lang"]), **t)
@@ -272,7 +283,7 @@ def render_index(groups, lang):
                      "url": url, "publisher": {"@type": "Organization", "name": "Manchester English Academy"}},
                     ensure_ascii=False)
     alts = "".join(f'\n<link rel="alternate" hreflang="{l}" href="{SITE}{index_url(l)}">' for l in INDEX_FILE)
-    return (HEAD.format(lang=lang, title=t["blog_title"], desc=t["blog_desc"], url=url,
+    return (HEAD.format(lang=lang, title=t["blog_title"], desc=seo_desc(t["blog_desc"]), url=url,
                         ogtype="website", SITE=SITE, ld=ld, alts=alts)
             + NAV.format(wa=WA, lang=lang, blogindex=index_url(lang),
                          flags=nav_flags([(l, index_url(l)) for l in INDEX_FILE], lang), **t)
