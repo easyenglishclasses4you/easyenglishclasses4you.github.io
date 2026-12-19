@@ -316,7 +316,10 @@ def main():
              ("/englischkurs-oerlikon.html", today), ("/englisch-kinder-seebach.html", today),
              ("/privacy.html", today),
              ("/business-english-zuerich.html", today), ("/cambridge-vorbereitung-zuerich.html", today),
-             ("/englisch-nachhilfe-zuerich-nord.html", today), ("/englischkurs-opfikon-wallisellen.html", today)]
+             ("/englisch-nachhilfe-zuerich-nord.html", today), ("/englischkurs-opfikon-wallisellen.html", today),
+             ("/englischkurs-seebach.html", today), ("/englisch-privatunterricht-zuerich.html", today),
+             ("/ielts-vorbereitung-zuerich.html", today), ("/englischkurs-affoltern-schwamendingen.html", today),
+             ("/englischkurs-abends-zuerich.html", today), ("/englisch-online-kurs-schweiz.html", today)]
     pages += [(f"/blog/{page_name(p)}", p["date"]) for vs in groups for p in vs]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
